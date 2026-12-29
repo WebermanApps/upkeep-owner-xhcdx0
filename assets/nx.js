@@ -356,6 +356,25 @@ function boot(){
   secs.forEach(function(s){if(s.id)fillMini(s,s.id.replace(/^p-/,''))});
   applyTitleCase(document);
   watchTitleCase();
+
+  /* Same viewport-based tile height as the original MacBook-fit grid:
+     two tiles down the screen, three rows each, 8px between rows. */
+  var desk=matchMedia('(min-width:1024px)');
+  function sizeDeskTiles(){
+    if(!desk.matches){G.style.removeProperty('--cc-desk-tile-h');return}
+    var top=G.getBoundingClientRect().top+window.scrollY;
+    var avail=Math.max(360,window.innerHeight-top-36-5*8);
+    var rh=Math.max(88,Math.min(Math.floor(avail/6),160));
+    G.style.setProperty('--cc-desk-tile-h',(3*rh+2*8)+'px');
+  }
+  sizeDeskTiles();
+  window.addEventListener('resize',sizeDeskTiles);
+  window.addEventListener('load',sizeDeskTiles);
+  if(desk.addEventListener)desk.addEventListener('change',sizeDeskTiles);else desk.addListener(sizeDeskTiles);
+  if(window.ResizeObserver){
+    var hd=document.querySelector('.mc-mh');
+    if(hd)new ResizeObserver(sizeDeskTiles).observe(hd);
+  }
 }
 
 /* expandable sections are bound in boot(), after Launch Checklist has moved Warm List and Marketing */
@@ -372,5 +391,5 @@ var GE=MC.gear||{};
 if((GE.vans||[]).length)fold('p-team-tools-equipment','Van Stock',GE.vans.length,function(box){tbl(box,[['Item','item'],['Category','cat'],['On Hand','on'],['Par','par'],['Status','st']],GE.vans)});
 if((GE.bags||[]).length)fold('p-team-tools-equipment','Tech Bag',GE.bags.length,function(box){tbl(box,[['Item','item'],['Category','cat'],['Qty','qty'],['Condition','cond'],['Checked','checked']],GE.bags)});
 if((GE.shop_full||[]).length)fold('p-team-tools-equipment','Shop Inventory',GE.shop_full.length,function(box){tbl(box,[['Item','item'],['Category','cat'],['Qty','qty'],['Min','min'],['Location','loc'],['Status','st']],GE.shop_full)});
-window.__nx={v:'cc1v',onePage:true};
+window.__nx={v:'cc1w',onePage:true};
 })();
