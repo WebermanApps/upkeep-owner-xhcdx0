@@ -7,6 +7,10 @@ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null
 var MC,CD;try{MC=JSON.parse($('mc-data').textContent);CD=JSON.parse($('ccm-data').textContent)}catch(_){return}
 var G=$('mc-grid');if(!G)return;
 var LS='ccm-nx-open-v2';
+/* Desktop opens every section on load. The saved one-page state belongs to phones
+   and smaller screens, and never closes desktop panels. */
+var DESK=matchMedia('(min-width:1100px)');
+var deskClosed={};
 var ORDER=['team-members','team-technicians','team-tools-equipment','team-scheduling','financial','marketing','warm','pinglog'];
 var DEFOPEN={'team-members':1};
 var WARM_ST=['Not Sent','Sent','Interested','Booked Scan','Member'];
@@ -272,20 +276,24 @@ function bindSection(s){
     b.setAttribute('aria-expanded',String(open));
     var title=(s.querySelector('h2')||{}).textContent||'Section';
     lab.textContent=(open?'Collapse ':'Expand ')+title;
-    if(save){var o=st();o[id]=open?1:0;put(o)}
+    if(save){
+      if(DESK.matches){if(open)delete deskClosed[id];else deskClosed[id]=1}
+      else{var o=st();o[id]=open?1:0;put(o)}
+    }
     var mini=s.querySelector('.nx-mini');
     if(mini)mini.setAttribute('aria-hidden',open?'true':'false');
     if(!open)fillMini(s,id);
   }
   s._nxset=set;
   var o=st();
-  var initial=id in o?!!o[id]:!!DEFOPEN[id];
+  var initial=DESK.matches?(s.id==='p-pinglog'||!deskClosed[id]):(id in o?!!o[id]:!!DEFOPEN[id]);
   set(initial,false);
-  b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();set(s.classList.contains('nx-shut'),true)});
+  b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();if(DESK.matches&&s.id==='p-pinglog')return;set(s.classList.contains('nx-shut'),true)});
   if(details){
     s.addEventListener('toggle',function(){keepDetailsOpen()});
   }
   h.addEventListener('click',function(e){
+    if(DESK.matches&&s.id==='p-pinglog')return;
     if(e.target.closest('a,input,select,textarea,button:not(.nx-tog)'))return;
     if(e.target===b||b.contains(e.target))return;
     set(s.classList.contains('nx-shut'),true);
@@ -345,8 +353,20 @@ function reorder(){
 function boot(){
   document.documentElement.classList.add('cc-one');
   document.body.classList.add('cc-one');
-  document.body.classList.remove('ccm-side');
-  document.documentElement.classList.remove('pw-hid');
+  /* Below 1100px the Ping Log stays in the one-column stack, as on the phone. */
+  function syncPing(){
+    if(DESK.matches&&$('p-pinglog')){
+      document.body.classList.add('ccm-side');
+      var hidden=false;try{hidden=localStorage.getItem('ccm-ping-hidden')==='1'}catch(_){}
+      document.documentElement.classList.toggle('pw-hid',hidden);
+      var pb=document.querySelector('#p-pinglog .pw-btn');
+      if(pb){pb.textContent=hidden?'Show':'Hide';pb.setAttribute('aria-expanded',String(!hidden))}
+    }else{
+      document.body.classList.remove('ccm-side');
+      document.documentElement.classList.remove('pw-hid');
+    }
+  }
+  syncPing();
   reorder();
   var secs=[].slice.call(G.querySelectorAll('.mc-p'));
   var stack=$('lc-stack');
@@ -359,14 +379,30 @@ function boot(){
 
   /* Same viewport-based tile height as the original MacBook-fit grid:
      two tiles down the screen, three rows each, 8px between rows. */
-  var desk=matchMedia('(min-width:1024px)');
+  var desk=DESK;
   function sizeDeskTiles(){
-    if(!desk.matches){G.style.removeProperty('--cc-desk-tile-h');return}
+    if(!desk.matches){G.style.removeProperty('--cc-desk-tile-h');if(stack)stack.style.removeProperty('--cc-desk-tile-h');return}
     var top=G.getBoundingClientRect().top+window.scrollY;
     var avail=Math.max(360,window.innerHeight-top-36-5*8);
     var rh=Math.max(88,Math.min(Math.floor(avail/6),160));
     G.style.setProperty('--cc-desk-tile-h',(3*rh+2*8)+'px');
+    if(stack)stack.style.setProperty('--cc-desk-tile-h',(3*rh+2*8)+'px');
   }
+  function switchMode(){
+    syncPing();
+    var o=st();
+    secs.forEach(function(sec){
+      if(!sec._nxset)return;
+      var id=sec.id.replace(/^p-/,'');
+      var open=DESK.matches?(sec.id==='p-pinglog'||!deskClosed[id]):(id in o?!!o[id]:!!DEFOPEN[id]);
+      sec._nxset(open,false);
+      if(sec.classList.contains('lc-warm')){
+        var h=sec.querySelector('.mc-ph');if(h)h.setAttribute('aria-expanded',String(open));
+      }
+    });
+    sizeDeskTiles();
+  }
+  if(desk.addEventListener)desk.addEventListener('change',switchMode);else desk.addListener(switchMode);
   sizeDeskTiles();
   window.addEventListener('resize',sizeDeskTiles);
   window.addEventListener('load',sizeDeskTiles);
@@ -391,5 +427,5 @@ var GE=MC.gear||{};
 if((GE.vans||[]).length)fold('p-team-tools-equipment','Van Stock',GE.vans.length,function(box){tbl(box,[['Item','item'],['Category','cat'],['On Hand','on'],['Par','par'],['Status','st']],GE.vans)});
 if((GE.bags||[]).length)fold('p-team-tools-equipment','Tech Bag',GE.bags.length,function(box){tbl(box,[['Item','item'],['Category','cat'],['Qty','qty'],['Condition','cond'],['Checked','checked']],GE.bags)});
 if((GE.shop_full||[]).length)fold('p-team-tools-equipment','Shop Inventory',GE.shop_full.length,function(box){tbl(box,[['Item','item'],['Category','cat'],['Qty','qty'],['Min','min'],['Location','loc'],['Status','st']],GE.shop_full)});
-window.__nx={v:'cc1w',onePage:true};
+window.__nx={v:'cc1x',onePage:true};
 })();
