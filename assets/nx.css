@@ -267,3 +267,181 @@ body.cc-one .mc-ph h2,body.cc-one .lc-sum h2{
   text-transform:none!important;
   letter-spacing:.01em!important;
 }
+
+/* Restore the large-screen tile grid (12 columns, three equal tiles across, 8px gaps).
+   Every section opens by default on desktop; Ping Log is the fixed right sidebar.
+   The DOM keeps Members first and the current phone order. */
+@media (min-width:1100px){
+  html body.mc-cc.cc-one #mc-grid,
+  html body.cc-one #mc-grid{
+    display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
+    grid-auto-rows:auto;grid-auto-flow:row;align-items:start;
+    gap:8px;max-width:none;width:100%;margin:0;
+  }
+  html body.cc-one #mc-grid > .mc-p{
+    grid-area:auto / auto / auto / span 4!important;
+    min-width:0;width:auto;box-sizing:border-box;align-self:start;
+  }
+  html body.cc-one #mc-grid > #p-team-members{grid-area:1 / 1 / auto / span 4!important}
+  html body.cc-one #mc-grid > #p-team-technicians{grid-area:1 / 5 / auto / span 4!important}
+  html body.cc-one #mc-grid > #p-team-scheduling{grid-area:1 / 9 / auto / span 4!important}
+  html body.cc-one #mc-grid > #p-team-tools-equipment{grid-area:2 / 1 / auto / span 4!important}
+  html body.cc-one #mc-grid > #p-financial{grid-area:2 / 5 / auto / span 8!important}
+  html body.cc-one #mc-grid > #p-marketing{grid-area:3 / 1 / auto / span 4!important}
+  html body.cc-one #mc-grid > #p-warm{grid-area:3 / 5 / auto / span 8!important}
+
+  html body.cc-one #mc-grid > .mc-p:not(.nx-shut):not(#p-pinglog),
+  html body.cc-one #lc-stack > .lc-sec:not(.nx-shut){
+    display:flex;flex-direction:column;
+    height:var(--cc-desk-tile-h,379px)!important;
+    max-height:none;overflow:hidden;
+  }
+  html body.cc-one #mc-grid > .mc-p.nx-shut:not(#p-pinglog),
+  html body.cc-one #lc-stack > .lc-sec.nx-shut{height:auto!important}
+  html body.cc-one #mc-grid > .mc-p > .mc-ph,
+  html body.cc-one #lc-stack > .lc-sec > .lc-sum{
+    padding:7px 12px 6px;min-height:46px;flex:none;
+  }
+  html body.cc-one #mc-grid > .mc-p:not(.nx-shut):not(#p-pinglog) > .mc-pb,
+  html body.cc-one #mc-grid > .mc-p.lc-warm:not(.nx-shut) > .mc-pb,
+  html body.cc-one #lc-stack > .lc-sec:not(.nx-shut) > .lc-body{
+    display:block!important;flex:1 1 auto;min-height:0;
+    overflow:auto!important;max-height:none;padding:9px 12px 11px;
+    overscroll-behavior:contain;scrollbar-width:thin;
+  }
+  html body.cc-one #mc-grid > .mc-p > .nx-mini{padding:4px 12px 11px}
+  html body.cc-one #mc-grid > .mc-p > .mc-ph > .nx-tog{margin-left:auto}
+  html body.cc-one #mc-grid > .mc-p > .mc-ph > .sp{display:none}
+  html body.cc-one #mc-grid > .mc-p.is-acc::before{display:block}
+  html body.cc-one #lc-stack{
+    display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
+    align-items:start;gap:8px;max-width:none;width:100%;margin:8px 0 0;
+    box-sizing:border-box;
+  }
+  html body.cc-one #lc-stack > .lc-sec{
+    grid-area:auto / auto / auto / span 6!important;box-sizing:border-box;
+  }
+
+  /* Ping Log sidebar: width, dragging, hiding and persistence come from pingbar.js */
+  html body.mc-cc.cc-one.ccm-side{padding-right:calc(var(--pw,388px) + 8px)!important}
+  html.pw-hid body.mc-cc.cc-one.ccm-side{padding-right:44px!important}
+  html body.cc-one.ccm-side #mc-grid > #p-pinglog{
+    position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;
+    width:var(--pw,388px)!important;max-width:none;height:100vh!important;height:100dvh!important;
+    z-index:40!important;grid-area:auto!important;max-height:none!important;
+    border-radius:0!important;border-left:1px solid #d5d5d5!important;
+    display:flex;flex-direction:column;margin:0;background:#fff;overflow:visible;
+  }
+  html body.cc-one.ccm-side #mc-grid > #p-pinglog > .mc-pb{
+    display:block!important;flex:1 1 auto;min-height:0;overflow:auto!important;
+    max-height:none;padding:9px 12px 11px;
+  }
+  html body.cc-one.ccm-side #p-pinglog > .mc-ph{cursor:default}
+  html body.cc-one.ccm-side #p-pinglog > .mc-ph > .nx-tog,
+  html body.cc-one.ccm-side #p-pinglog > .nx-mini{display:none!important}
+  html body.cc-one.ccm-side #p-pinglog .pw-btn{display:inline-flex!important;align-items:center;margin-left:auto;font:600 12px Hind,sans-serif}
+  html body.cc-one.ccm-side #p-pinglog > .pw-drag{display:block!important}
+  html body.cc-one.ccm-side #p-pinglog > .pw-tab{display:none!important}
+
+  html.pw-hid body.cc-one.ccm-side #mc-grid > #p-pinglog{
+    width:36px!important;padding:8px 0!important;overflow:hidden;
+  }
+  html.pw-hid body.cc-one.ccm-side #mc-grid > #p-pinglog > :not(.pw-tab),
+  html.pw-hid body.cc-one.ccm-side #mc-grid > #p-pinglog .pw-btn{display:none!important}
+  html.pw-hid body.cc-one.ccm-side #mc-grid > #p-pinglog > .pw-tab{
+    display:flex!important;flex-direction:column;align-items:center;width:100%;height:100%;
+  }
+  /* Keep full panel titles readable when the grid is narrow. */
+  html body.cc-one #mc-grid > .mc-p:not(#p-pinglog) > .mc-ph{flex-wrap:wrap;row-gap:2px}
+  html body.cc-one #mc-grid > .mc-p > .mc-ph > h2{
+    flex:1 1 auto;min-width:min-content;white-space:normal;overflow:visible;text-overflow:clip;
+  }
+  html body.cc-one #mc-grid > .mc-p > .mc-ph > .wl-count{flex:0 1 auto;min-width:0}
+}
+@media (min-width:1100px) and (max-width:1199px){
+  html body.cc-one #mc-grid > .mc-p:not(#p-pinglog) > .mc-ph{gap:2px 6px;padding:6px 8px 5px 10px}
+  html body.cc-one #mc-grid > .mc-p:not(#p-pinglog) > .mc-ph > h2{font-size:1rem!important}
+  html body.cc-one #mc-grid > .mc-p:not(#p-pinglog) > .mc-ph > .nx-tog{width:30px;height:30px}
+  html body.cc-one #mc-grid > .lc-warm > .mc-ph > .wl-count{display:none}
+}
+
+/* Desktop QA fixes. Phone and smaller-screen styles above stay unchanged. */
+@media (min-width:1100px){
+  html.mc body.cc-one .mc-mh{
+    container-type:inline-size;container-name:cc-header;
+  }
+  @container cc-header (max-width: 859.98px){
+    html.mc body.cc-one .mc-mh .mc-mh-in{
+      display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;
+    }
+    html.mc body.cc-one .mc-mh .mc-mh-in > .mc-apps{order:0;flex:none}
+    html.mc body.cc-one .mc-mh .mc-mh-in > .mc-cs{
+      order:1;flex:1 1 0;min-width:0;flex-wrap:wrap;row-gap:2px;
+    }
+    html.mc body.cc-one .mc-mh .mc-mh-in > .mc-clock{
+      order:2;flex:none;margin-left:auto;justify-content:flex-end;text-align:right;
+    }
+    /* Force the status lights and app links onto the rows below the date and clock. */
+    html.mc body.cc-one .mc-mh .mc-mh-in::before{
+      content:"";order:3;flex:0 0 100%;height:0;margin-top:-6px;
+    }
+    html.mc body.cc-one .mc-mh .mc-mh-in > .mc-lights{order:4;flex:none}
+    html.mc body.cc-one .mc-mh .mc-mh-in > .lc-host{
+      order:5;flex:1 1 auto;min-width:0;
+    }
+  }
+  @container cc-header (max-width: 679.98px){
+    html.mc body.cc-one .mc-mh .mc-mh-in{padding-left:12px;padding-right:12px}
+    html.mc body.cc-one .mc-mh .mc-mh-in > .mc-clock{
+      flex-direction:column;align-items:flex-end;gap:3px;
+    }
+  }
+
+  html body.cc-one #p-marketing{
+    container-type:inline-size;container-name:cc-marketing;
+  }
+  @container cc-marketing (max-width: 459.98px){
+    html body.cc-one #p-marketing .ccm-ad{
+      grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    }
+    html body.cc-one #p-marketing .ccm-ad > .ccm-tile{
+      min-width:0;box-sizing:border-box;padding-left:6px;padding-right:6px;
+    }
+  }
+  html body.cc-one #p-marketing .ccm-ad > .ccm-tile,
+  html body.cc-one #p-marketing .ccm-ad > .ccm-tile *{
+    max-width:100%;min-width:0;box-sizing:border-box;
+    white-space:normal;word-break:normal;overflow-wrap:normal;hyphens:manual;
+  }
+
+  /* Invisible hit areas preserve the existing controls' appearance. */
+  html body.cc-one.ccm-side #p-pinglog .pw-btn,
+  html body.cc-one .nx-tog{position:relative}
+  html body.cc-one.ccm-side #p-pinglog .pw-btn::before,
+  html body.cc-one .nx-tog::before{
+    content:"";position:absolute;top:50%;left:50%;
+    width:44px;height:44px;transform:translate(-50%,-50%);
+  }
+  html body.cc-one.ccm-side #p-pinglog > .pw-drag::before{
+    content:"";position:absolute;top:0;bottom:0;left:50%;
+    width:44px;transform:translateX(-50%);
+  }
+  html.pw-hid body.mc-cc.cc-one.ccm-side #mc-grid > #p-pinglog{overflow:visible!important}
+  html.pw-hid body.cc-one.ccm-side #mc-grid > #p-pinglog > .pw-tab{position:relative}
+  html.pw-hid body.cc-one.ccm-side #mc-grid > #p-pinglog > .pw-tab::before{
+    content:"";position:absolute;top:0;bottom:0;right:0;width:44px;
+  }
+
+  html body.cc-one #pb-pinglog p.ccm-ex,
+  html body.cc-one #pb-pinglog p.ccm-quiet,
+  html body.cc-one #need-tools-equipment h3,
+  html body.cc-one #pb-warm p.ccm-ex,
+  html body.cc-one #pb-marketing small{color:#555555!important}
+}
+
+/* Keep the expanded toggle hit area inside the rounded panel corner. */
+@media (min-width:1100px) and (max-width:1199px){
+  html body.cc-one #mc-grid > .mc-p:not(#p-pinglog) > .mc-ph > .nx-tog::before{
+    transform:translate(calc(-50% - 4px),calc(-50% + 4px));
+  }
+}
